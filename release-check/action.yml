@@ -2,7 +2,7 @@ name: release-check
 description: "Check a `release: vX.Y.Z` commit or PR against the manifest's version and take its notes from the changelog."
 inputs:
   manifest:
-    description: Cargo.toml, pyproject.toml or package.json; the first one found when empty.
+    description: Cargo.toml, pyproject.toml, package.json, or a .c or .h file with `#define VERSION "x.y.z"`; the first of the three found when empty.
     default: ""
   changelog:
     description: The changelog with a `## vX.Y.Z` section per release.

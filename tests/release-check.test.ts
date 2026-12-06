@@ -60,6 +60,14 @@ test("manifest versions", () => {
     () => manifestVersion("pyproject.toml", '[project]\ndynamic = ["version"]'),
     /no static version/,
   )
+  assert.equal(
+    manifestVersion("main.c", '#include "lib/utils.c"\n\n#define VERSION "0.5.0"\n#define MAX 8\n'),
+    "0.5.0",
+  )
+  assert.throws(
+    () => manifestVersion("version.h", "#define VERSION_MAJOR 1\n"),
+    /no static version/,
+  )
   assert.throws(() => manifestVersion("setup.py", ""), /unknown manifest/)
 })
 

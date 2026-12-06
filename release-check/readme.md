@@ -4,7 +4,8 @@ Checks a release commit, or a release PR before its merge, and takes its notes f
 
 - The commit title must be `release: v` + the manifest's version; a trailing ` (#N)` from the
   squash merge is ignored. The manifest is `Cargo.toml`, `pyproject.toml` or `package.json`
-  (`[package]` / `[workspace.package]`, `[project]` / `[tool.poetry]`, `version`). Whether a
+  (`[package]` / `[workspace.package]`, `[project]` / `[tool.poetry]`, `version`), or a C
+  project's `.c` or `.h` file with `#define VERSION "x.y.z"`, given as `manifest`. Whether a
   run is a release at all is [release-commit](../release-commit/readme.md)'s call.
 - The notes are the changelog's `## vX.Y.Z ...` section up to the next `## ` heading, without
   `---` rules. The tag is compared as a word: `v1.0.1` never takes `## v1.0.10`. The section must
