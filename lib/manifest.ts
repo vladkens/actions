@@ -1,4 +1,4 @@
-// A package's version from Cargo.toml, pyproject.toml or package.json.
+// A package's version from Cargo.toml, pyproject.toml, package.json or a C file's `#define VERSION`.
 import { basename } from "node:path"
 
 import { fail } from "./core.ts"
@@ -19,8 +19,11 @@ export const manifestVersion = (path: string, text: string): string => {
     const value =
       json && typeof json === "object" ? (json as { version?: unknown }).version : undefined
     version = typeof value === "string" ? value : undefined
+  } else if (/\.[ch]$/.test(name)) {
+    // A C project without a manifest, e.g. `#define VERSION "0.5.0"` in main.c.
+    version = text.match(/^\s*#\s*define\s+VERSION\s+"([^"]*)"/m)?.[1]
   } else {
-    fail(`unknown manifest '${path}', expected one of ${MANIFESTS.join(", ")}`)
+    fail(`unknown manifest '${path}', expected one of ${MANIFESTS.join(", ")} or a .c or .h file`)
   }
   return version || fail(`no static version in ${path}`)
 }
