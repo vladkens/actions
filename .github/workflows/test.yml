@@ -2,7 +2,7 @@ name: test
 
 on:
   push:
-    branches: [main]
+    branches: [v1]
   pull_request:
   workflow_dispatch:
 
@@ -455,7 +455,7 @@ jobs:
       # A tag left on another commit: both release-check and github-release refuse it.
       - run: |
           # Another commit with this one's tree: GITHUB_TOKEN may not tag a commit whose workflow
-          # files differ from main's (it has no `workflows` permission).
+          # files differ from the default branch's (it has no `workflows` permission).
           other=$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/commits" -f message=other -f "tree=$(git rev-parse 'HEAD^{tree}')" -f "parents[]=$GITHUB_SHA" --jq .sha)
           gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$OTHER" -f "sha=$other"
           echo '{ "version": "'"${OTHER#v}"'" }' > "$RUNNER_TEMP/package.json"
@@ -496,7 +496,7 @@ jobs:
         with:
           tag: ${{ env.DEV_TAG }}
           files: dev/*
-      # Skipped only when main really moved on during the run; then there is nothing more to check.
+      # Skipped only when the branch really moved on during the run; then there is nothing more to check.
       - if: steps.dev-first.outputs.skipped != 'false'
         run: test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" != "$GITHUB_SHA"
       - if: steps.dev-first.outputs.skipped == 'false'
