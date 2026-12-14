@@ -30,13 +30,13 @@ runs:
         manifest: ${{ inputs.working-directory }}/pyproject.toml
         changelog: ${{ inputs.working-directory }}/changelog.md
 
-    - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: false
     - shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: uv build --no-sources --out-dir dist
-    - uses: actions/upload-artifact@v7
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.artifact }}
         path: ${{ inputs.working-directory }}/dist/*

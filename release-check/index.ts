@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { commitTitle } from "../lib/commit.ts"
 import { env, fail, input, logText, main, setOutput } from "../lib/core.ts"
 import { tagCommit } from "../lib/github.ts"
-import { MANIFESTS, manifestVersion } from "../lib/manifest.ts"
+import { MANIFESTS, isPlainVersion, manifestVersion } from "../lib/manifest.ts"
 import { changelogNotes, hasEntry, isReleaser } from "./notes.ts"
 import { planProblems } from "./plans.ts"
 
@@ -25,6 +25,8 @@ await main(() => {
   const manifest = input("manifest") || MANIFESTS.find(x => existsSync(x))
   if (!manifest) fail(`no ${MANIFESTS.join(", ")} here; set 'manifest'`)
   const version = manifestVersion(manifest, readFileSync(manifest, "utf8"))
+  if (!isPlainVersion(version))
+    fail(`expected a version X.Y.Z in ${manifest}, got '${version}': pre-releases aren't released`)
   const tag = `v${version}`
 
   const title = commitTitle(input("message"))

@@ -9,9 +9,11 @@ await main(() => {
   const branch = env("GITHUB_REF_NAME")
   const paths = files("files")
 
-  // A newer push has its own build coming: don't let this older one overwrite it.
-  if (env("GITHUB_REF").startsWith("refs/heads/") && branchCommit(branch) !== sha) {
-    notice(`${branch} has moved past ${sha}, skipping the ${tag} release`)
+  // A newer push has its own build coming: don't let this older one overwrite it. A deleted branch
+  // has nothing to release either.
+  const head = env("GITHUB_REF").startsWith("refs/heads/") ? branchCommit(branch) : sha
+  if (head !== sha) {
+    notice(`${branch} ${head ? `has moved past ${sha}` : "is gone"}, skipping the ${tag} release`)
     setOutput("skipped", "true")
     return
   }

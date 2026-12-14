@@ -49,13 +49,13 @@ runs:
 
         echo "pm=$pm" >> "$GITHUB_OUTPUT"
     - if: steps.pm.outputs.pm == 'pnpm'
-      uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+      uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
       with:
         runtime: node@${{ inputs.node-version }}
         working-directory: ${{ inputs.working-directory }}
         require-lockfile: true
     - if: steps.pm.outputs.pm == 'npm'
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ inputs.node-version }}
     - if: steps.pm.outputs.pm == 'npm'
@@ -81,7 +81,7 @@ runs:
         fi
 
         echo "tarball=${files[0]}" >> "$GITHUB_OUTPUT"
-    - uses: actions/upload-artifact@v7
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.artifact }}
         path: ${{ steps.pack.outputs.tarball }}

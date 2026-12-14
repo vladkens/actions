@@ -1,13 +1,13 @@
 # actions
 
-Shared release steps for vladkens' repos, as GitHub Actions used like `vladkens/actions/rust-build@v1` (`v1` moves to each compatible release). A repo's `build` job builds and uploads the release files with no secrets and no write token; its `publish` job gets those and never compiles. A release is a squash-merged release PR: CI on that commit tags it and publishes. Test jobs and repo specifics (Docker, store uploads) stay in each repo.
+Shared release steps for vladkens' repos, as GitHub Actions used like `vladkens/actions/rust-build@v1` (`v1` is a branch that moves to each compatible release). A repo's `build` job builds and uploads the release files with no secrets and no write token; its `publish` job gets those and never compiles. A release is a squash-merged release PR: CI on that commit tags it and publishes. Test jobs and repo specifics (Docker, store uploads) stay in each repo.
 
 ## Actions
 
 | Action | What it does | Trust |
 | --- | --- | --- |
 | [rust-build](rust-build/) | Checks a release commit or PR, builds the release files and uploads them for rust-publish | Runs the project's build scripts; gets no secrets and no write token |
-| [rust-publish](rust-publish/) | Publishes rust-build's files: the rolling dev pre-release, or crates.io, the tag and the GitHub release | Gets the write token and OIDC; never compiles, runs only the repo's `pack` command |
+| [rust-publish](rust-publish/) | Publishes rust-build's files: the rolling dev pre-release, or the tag, the GitHub release and crates.io | Gets the write token and OIDC; never compiles, runs only the repo's `pack` command |
 | [py-build](py-build/) | Checks a release PR, builds the sdist and wheel with uv and uploads them for py-publish | Runs the project's build backend; gets no secrets and no write token |
 | [py-publish](py-publish/) | On a release commit checks py-build's files and creates the tag and GitHub release for the PyPI upload after it | Gets the write token; never builds or runs project code |
 | [npm-build](npm-build/) | Checks a release PR, installs with npm or pnpm, builds and packs the package and uploads the tarball for npm-publish | Runs the project's install and build scripts; gets no secrets and no write token |
@@ -161,4 +161,4 @@ npm or pnpm is picked by the lockfile. There is no dev pre-release for npm; a fa
 
 ## Contributing
 
-Pull requests are welcome, including ones made with agents: point yours at [agents.md](agents.md).
+Pull requests are welcome, including ones made with agents: point yours at [AGENTS.md](AGENTS.md).

@@ -7,8 +7,9 @@ Checks a release commit, or a release PR before its merge, and takes its notes f
   (`[package]` / `[workspace.package]`, `[project]` / `[tool.poetry]`, `version`), or a C
   project's `.c` or `.h` file with `#define VERSION "x.y.z"`, given as `manifest`. Whether a
   run is a release at all is [release-commit](../release-commit/readme.md)'s call.
+- The version must be a plain `X.Y.Z`: a pre-release like `2.0.0-rc.1` is refused, as the GitHub release, npm and the formula would take it for a normal one.
 - The notes are the changelog's `## vX.Y.Z ...` section up to the next `## ` heading, without
-  `---` rules. The tag is compared as a word: `v1.0.1` never takes `## v1.0.10`. The section must
+  `---` rules; neither counts in fenced code. The tag is compared as a word: `v1.0.1` never takes `## v1.0.10`. The section must
   have at least one `- ` entry.
 - With `releasers` (logins separated by spaces or commas), `actor` must be one of them: by
   default the person who merged the commit, or who re-ran the run. Empty lets anyone release.

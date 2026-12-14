@@ -1,14 +1,17 @@
-// The body of the `## <tag> ...` section, up to the next `## ` heading, without `---` rules. The
-// tag is compared as a word, not a pattern: `v1.0.1` doesn't match `## v1.0.10`.
+import { markdownLines } from "../lib/markdown.ts"
+
+// The body of the `## <tag> ...` section, up to the next `## ` heading, without `---` rules; in
+// fenced code neither counts. The tag is compared as a word, not a pattern: `v1.0.1` doesn't match
+// `## v1.0.10`.
 export const changelogNotes = (text: string, tag: string): string => {
   const out: string[] = []
   let found = false
-  for (const line of text.split(/\r?\n/)) {
-    if (line.startsWith("## ")) {
+  for (const { line, code } of markdownLines(text)) {
+    if (!code && line.startsWith("## ")) {
       found = line.slice(3).trim().split(/\s+/)[0] === tag
       continue
     }
-    if (found && line.trim() !== "---") out.push(line)
+    if (found && (code || line.trim() !== "---")) out.push(line)
   }
   return out.join("\n").trim()
 }

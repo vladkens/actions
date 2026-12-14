@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { basename, join } from "node:path"
 
 import { env, fail, files, input, main, mask, required, run, setOutput } from "../lib/core.ts"
-import { bumpFormula, bumpFormulaArchives } from "./formula.ts"
+import { bumpFormula, bumpFormulaArchives, formulaVersion, isNewer } from "./formula.ts"
 
 await main(() => {
   const tag = input("tag")
@@ -47,6 +47,14 @@ await main(() => {
   if (!existsSync(path)) fail(`no ${formula} in ${tap}`)
   const before = readFileSync(path, "utf8")
   const version = tag.replace(/^v/, "")
+  // A re-run of an older release must not move the formula back.
+  const current = formulaVersion(before)
+  if (current && isNewer(current, version)) {
+    console.log(`${formula} is at ${current}, newer than ${tag}: left as it is`)
+    setOutput("changed", "false")
+    return
+  }
+
   const after =
     archives.length > 1
       ? bumpFormulaArchives(before, version, archives)

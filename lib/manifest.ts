@@ -28,6 +28,11 @@ export const manifestVersion = (path: string, text: string): string => {
   return version || fail(`no static version in ${path}`)
 }
 
+// A plain `X.Y.Z`: a pre-release or build suffix would go out as a normal release.
+export const isPlainVersion = (version: string): boolean => {
+  return /^\d+\.\d+\.\d+$/.test(version)
+}
+
 // A `key = "value"` string in a top-level `[table]`. Enough for manifests' version fields, not a
 // TOML parser: inline tables and multi-line strings are not read.
 export const tomlString = (text: string, table: string, key: string): string | undefined => {
