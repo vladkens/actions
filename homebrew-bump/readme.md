@@ -1,6 +1,6 @@
 # homebrew-bump
 
-Points a Homebrew formula in a tap at a release's archives: sets its `url`, `sha256` and `version` and pushes the change as github-actions[bot]; without a tag it does nothing. It gets a token that pushes to the tap and runs no project code.
+Points a Homebrew formula in a tap at a release's archives: sets its `url`, `sha256` and `version` and pushes the change as github-actions[bot]; without a tag it does nothing, and a formula already at a newer version stays as it is (a re-run of an older release). It gets a token that pushes to the tap and runs no project code.
 
 A step in the `publish` job after [rust-publish](../rust-publish/), whose step has `id: release`:
 

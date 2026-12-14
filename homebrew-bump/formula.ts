@@ -14,7 +14,7 @@ export const bumpFormula = (text: string, version: string, url: string, sha256: 
     if (found > 1)
       fail(`the formula has ${found} '${key}' lines; only single-download formulas are supported`)
     if (!found && required) fail(`the formula has no '${key} "…"' line`)
-    text = text.replace(re, `$1"${value}"`)
+    text = text.replace(re, (_, key: string) => `${key}"${value}"`)
   }
   set("url", url, true)
   set("sha256", sha256, true)
@@ -41,5 +41,20 @@ export const bumpFormulaArchives = (text: string, version: string, archives: Arc
       if (!archive) fail(`no file for the formula's url ${old}`)
       return `${url}"${archive.url}"${sha256}"${archive.sha256}"`
     })
-    .replace(/^(\s*version\s+)"[^"]*"/gm, `$1"${version}"`)
+    .replace(/^(\s*version\s+)"[^"]*"/gm, (_, key: string) => `${key}"${version}"`)
+}
+
+// The formula's version: its `version` line, else the first X.Y.Z in its first `url`.
+export const formulaVersion = (text: string): string | undefined => {
+  const version = text.match(/^\s*version\s+"([^"]*)"/m)?.[1]
+  return version ?? text.match(/^\s*url\s+"[^"]*?(\d+\.\d+\.\d+)/m)?.[1]
+}
+
+// Whether X.Y.Z `a` is newer than `b`; false when either is not X.Y.Z.
+export const isNewer = (a: string, b: string): boolean => {
+  const parse = (x: string) => (/^\d+\.\d+\.\d+$/.test(x) ? x.split(".").map(Number) : undefined)
+  const [x, y] = [parse(a), parse(b)]
+  if (!x || !y) return false
+  const i = x.findIndex((n, k) => n !== y[k])
+  return i >= 0 && x[i] > y[i]
 }

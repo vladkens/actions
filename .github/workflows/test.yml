@@ -14,8 +14,8 @@ jobs:
   blocks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - run: npm ci
@@ -308,7 +308,7 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: check
         name: release-check
         uses: ./release-check
@@ -344,11 +344,11 @@ jobs:
           grep -q '^fixture-bin.dSYM/Contents/Resources/DWARF/' <<< "$mac"
           mkdir gnu musl windows apple
           tar xzf target/distrib/fixture-dev-x86_64-unknown-linux-gnu.tar.gz -C gnu
-          file gnu/fixture-bin | grep -q 'ELF 64-bit.*x86-64.*dynamically linked'
+          grep -q 'ELF 64-bit.*x86-64.*dynamically linked' <<< "$(file gnu/fixture-bin)"
           tar xzf target/distrib/fixture-dev-aarch64-unknown-linux-musl.tar.gz -C musl
-          file musl/fixture-bin | grep -q 'ELF 64-bit.*aarch64.*statically linked'
+          grep -q 'ELF 64-bit.*aarch64.*statically linked' <<< "$(file musl/fixture-bin)"
           unzip -q target/distrib/fixture-dev-x86_64-pc-windows-gnu.zip -d windows
-          file windows/fixture-bin.exe | grep -q 'PE32+ executable.*x86-64'
+          grep -q 'PE32+ executable.*x86-64' <<< "$(file windows/fixture-bin.exe)"
           tar xzf target/distrib/fixture-dev-aarch64-apple-darwin.tar.gz -C apple
           test "$(apple/fixture-bin)" = "fixture-bin 0.1.0"
 
@@ -360,7 +360,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: rust-build
         name: rust-build (refuses this job)
         continue-on-error: true
@@ -406,7 +406,7 @@ jobs:
       OTHER: v0.0.0-test-${{ github.run_id }}-${{ github.run_attempt }} # release-check's tags start with v
       DEV_TAG: test-dev-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - run: |
           mkdir dist
@@ -538,7 +538,7 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./rust-build
         with:
           dist: mkdir -p target/distrib && echo one > target/distrib/fixture-dev-a.txt
@@ -566,7 +566,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: test-publish-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Files not named `<name>-dev*` are refused before anything is published.
       - id: wrong-name
         continue-on-error: true
@@ -655,7 +655,7 @@ jobs:
   py-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./py-build
         with:
           working-directory: tests/fixtures/pypkg
@@ -669,7 +669,7 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: publish
         uses: ./py-publish
         with:
@@ -686,7 +686,7 @@ jobs:
   npm-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: pnpm
         uses: ./npm-build
         with:
@@ -715,7 +715,7 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: publish
         uses: ./npm-publish
         with:

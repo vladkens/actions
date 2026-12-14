@@ -1,6 +1,6 @@
 # rust-publish
 
-The publishing half of a Rust release: puts [rust-build](../rust-build/)'s files up as the rolling `dev` pre-release, or on a release commit publishes the crate to crates.io and creates the tag and the GitHub release with attestations. It gets the write token and OIDC, never compiles, and runs no project code but the repo's `pack` command.
+The publishing half of a Rust release: puts [rust-build](../rust-build/)'s files up as the rolling `dev` pre-release, or on a release commit creates the tag and the GitHub release with attestations and then publishes the crate to crates.io, last, as crates.io takes no version back. It gets the write token and OIDC, never compiles, and runs no project code but the repo's `pack` command.
 
 ```yaml
 publish:

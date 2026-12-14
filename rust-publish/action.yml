@@ -74,7 +74,7 @@ runs:
         releasers: ${{ inputs.releasers }}
     - id: download
       if: steps.mode.outputs.mode != 'none' && inputs.files == 'true'
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: ${{ inputs.artifact }}
         path: target/distrib # git-ignored, so cargo publish packs a clean tree
@@ -148,16 +148,8 @@ runs:
           fi
         done
 
-    # A release commit: crates.io, the tag and the GitHub release.
-    # https://crates.io/docs/trusted-publishing
-    - id: auth
-      if: steps.mode.outputs.mode == 'release' && inputs.crates == 'true'
-      uses: rust-lang/crates-io-auth-action@v1
-    - if: steps.mode.outputs.mode == 'release' && inputs.crates == 'true'
-      uses: $/crates-publish
-      with:
-        token: ${{ steps.auth.outputs.token }}
-        no-verify: true # rust-build ran the dry run; this job never compiles
+    # A release commit: the tag and the GitHub release, then crates.io. crates.io takes no version
+    # back, so it goes last: whatever fails before it, a re-run does again.
     - id: release
       if: steps.mode.outputs.mode == 'release'
       uses: $/github-release
@@ -169,9 +161,18 @@ runs:
         rename-to: ${{ steps.mode.outputs.name }}-${{ steps.check.outputs.tag }}
     # Attestations need a public repo (or Enterprise Cloud): a private one skips them.
     - if: steps.mode.outputs.mode == 'release' && inputs.files == 'true' && !github.event.repository.private
-      uses: actions/attest@v4
+      uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
       with:
         subject-path: ${{ steps.release.outputs.files }}
+    # https://crates.io/docs/trusted-publishing
+    - id: auth
+      if: steps.mode.outputs.mode == 'release' && inputs.crates == 'true'
+      uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+    - if: steps.mode.outputs.mode == 'release' && inputs.crates == 'true'
+      uses: $/crates-publish
+      with:
+        token: ${{ steps.auth.outputs.token }}
+        no-verify: true # rust-build ran the dry run; this job never compiles
 
     # Any other push to the dev branch: the rolling pre-release.
     - id: dev
@@ -181,6 +182,6 @@ runs:
         tag: ${{ inputs.dev-tag }}
         files: target/distrib/*
     - if: steps.dev.outputs.skipped == 'false' && !github.event.repository.private
-      uses: actions/attest@v4
+      uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
       with:
         subject-path: ${{ steps.dev.outputs.files }}

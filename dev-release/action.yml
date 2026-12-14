@@ -18,7 +18,7 @@ inputs:
     default: ${{ github.token }}
 outputs:
   skipped:
-    description: "`true` when the branch has moved past this commit and nothing was released."
+    description: "`true` when the branch has moved past this commit or is gone and nothing was released."
   files:
     description: The assets' local paths, one per line.
 runs:

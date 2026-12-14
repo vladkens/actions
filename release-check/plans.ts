@@ -2,33 +2,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
-// The lines outside fenced code blocks, where a plan may quote examples. A fence closes only on
-// its own character, repeated at least as often, with nothing after it.
+import { markdownLines } from "../lib/markdown.ts"
+
+// The lines outside fenced code blocks, where a plan may quote examples.
 const prose = (text: string): string[] => {
-  const out: string[] = []
-  let fence = ""
-  for (const line of text.split(/\r?\n/)) {
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/)
-    if (!fence && marker && !(marker[1][0] === "`" && marker[2].includes("`"))) {
-      fence = marker[1]
-      continue
-    }
-
-    if (
-      fence &&
-      marker &&
-      marker[1][0] === fence[0] &&
-      marker[1].length >= fence.length &&
-      !marker[2].trim()
-    ) {
-      fence = ""
-      continue
-    }
-
-    if (!fence) out.push(line)
-  }
-
-  return out
+  return markdownLines(text)
+    .filter(x => !x.code)
+    .map(x => x.line)
 }
 
 // At least one ticked box and none left open, in `- [x]` items (also `*`, `+` and `1.` ones).

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { bumpFormula, bumpFormulaArchives } from "../homebrew-bump/formula.ts"
+import {
+  bumpFormula,
+  bumpFormulaArchives,
+  formulaVersion,
+  isNewer,
+} from "../homebrew-bump/formula.ts"
 
 const formula = `class Macmon < Formula
   desc "Sudoless performance monitoring for Apple Silicon"
@@ -77,4 +82,20 @@ test("formula: a url without an archive or a sha256 is refused", () => {
   const noSha = platforms.replace('      sha256 "bbbb"\n', "")
   assert.throws(() => bumpFormulaArchives(noSha, "1.0.0", archives), /needs a 'sha256'/)
   assert.throws(() => bumpFormulaArchives("class X < Formula\nend\n", "1", archives), /no 'url/)
+})
+
+test("formula: a URL is set as it is", () => {
+  const out = bumpFormula(formula, "0.9.0", "https://example.com/a$&b$1.tar.gz", "bbbb")
+  assert.match(out, /^ {2}url "https:\/\/example\.com\/a\$&b\$1\.tar\.gz"$/m)
+})
+
+test("formula: its version, and which is newer", () => {
+  assert.equal(formulaVersion(formula), "0.8.0")
+  assert.equal(formulaVersion(formula.replace(/^ {2}version .*\n/m, "")), "0.8.0")
+  assert.equal(formulaVersion("class X < Formula\nend\n"), undefined)
+  assert.ok(isNewer("0.10.0", "0.9.0"))
+  assert.ok(isNewer("1.0.0", "0.99.99"))
+  assert.ok(!isNewer("0.9.0", "0.9.0"))
+  assert.ok(!isNewer("0.8.0", "0.9.0"))
+  assert.ok(!isNewer("1.0.0", "1.1.0-rc.1"))
 })

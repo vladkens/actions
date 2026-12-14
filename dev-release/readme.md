@@ -2,7 +2,7 @@
 
 Keeps a rolling pre-release (`dev` by default) at the latest build of a branch:
 
-- Skips (output `skipped: true`) when the branch has moved past this commit, so an older build
+- Skips (output `skipped: true`) when the branch has moved past this commit or is gone, so an older build
   never replaces a newer one.
 - Moves the tag to `GITHUB_SHA`, creates the pre-release or uploads the assets over the old ones,
   deletes old assets not in `files`, and updates the title and notes (by default the branch,

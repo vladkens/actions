@@ -31,7 +31,7 @@ const ghFind = (args: string[], notFound: RegExp): string | null => {
   }
 }
 
-// gh's errors for a tag ref and a release that don't exist.
+// gh's errors for a ref (a tag or branch) and a release that don't exist.
 export const TAG_NOT_FOUND = /\(HTTP 404\)/
 export const RELEASE_NOT_FOUND = /^release not found$/m
 
@@ -48,8 +48,9 @@ export const tagCommit = (tag: string): string | null => {
   return type === "tag" ? gh(["api", api(`git/tags/${sha}`), "--jq", ".object.sha"]) : sha
 }
 
-export const branchCommit = (branch: string): string => {
-  return gh(["api", api(`git/ref/heads/${branch}`), "--jq", ".object.sha"])
+// The commit a branch points to, or null when there is no such branch (deleted after a merge).
+export const branchCommit = (branch: string): string | null => {
+  return ghFind(["api", api(`git/ref/heads/${branch}`), "--jq", ".object.sha"], TAG_NOT_FOUND)
 }
 
 // Creates the tag, or moves it with `force`. The tag is lightweight, as `git tag` makes it.

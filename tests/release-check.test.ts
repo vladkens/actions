@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { test } from "node:test"
 
 import { RELEASE_NOT_FOUND, TAG_NOT_FOUND } from "../lib/github.ts"
-import { manifestVersion, tomlString } from "../lib/manifest.ts"
+import { isPlainVersion, manifestVersion, tomlString } from "../lib/manifest.ts"
 import { changelogNotes, hasEntry, isReleaser } from "../release-check/notes.ts"
 import { completedProblems, isFinished, planProblems } from "../release-check/plans.ts"
 
@@ -89,6 +89,13 @@ test("notes match the exact tag, without rules", () => {
   assert.equal(changelogNotes(changelog, "v1.0"), "")
   assert.equal(changelogNotes(changelog, "v1.0.2"), "")
   assert.equal(changelogNotes(changelog.replace(/\n/g, "\r\n"), "v1.0.0"), "- Added zero")
+})
+
+test("notes keep fenced code whole", () => {
+  const text =
+    "## v1.0.1\n\n- Config:\n\n```md\n## Usage\n---\n```\n\n- Fixed\n\n## v1.0.0\n\n- Old\n"
+  assert.equal(changelogNotes(text, "v1.0.1"), "- Config:\n\n```md\n## Usage\n---\n```\n\n- Fixed")
+  assert.equal(changelogNotes(text, "Usage"), "")
 })
 
 test("notes need a bullet", () => {
@@ -189,4 +196,11 @@ test("only gh not-found errors read as missing", () => {
     "HTTP 401: Bad credentials (https://api.github.com/repos/o/r/releases/tags/v1)\nTry authenticating with:  gh auth login -h github.com",
     RELEASE_NOT_FOUND,
   )
+})
+
+test("only a plain X.Y.Z is released", () => {
+  for (const version of ["1.0.0", "0.21.1", "10.0.10"]) assert.ok(isPlainVersion(version), version)
+  for (const version of ["2.0.0-rc.1", "1.0.0rc1", "1.0.0+build", "1.0", "v1.0.0", "1.0.0\n"]) {
+    assert.ok(!isPlainVersion(version), version)
+  }
 })
