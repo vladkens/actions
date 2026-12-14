@@ -304,7 +304,7 @@ jobs:
 
   # macOS, where real repos run rust-build: release-check once, which also proves the runner runs
   # `main: index.ts` there, and rust-dist on a real binary crate, Apple natively, and Linux and
-  # Windows through cargo-zigbuild.
+  # Windows through cargo-solo.
   macos:
     runs-on: macos-latest
     steps:

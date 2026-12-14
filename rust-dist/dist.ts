@@ -25,29 +25,21 @@ export const profileDir = (profile: string): string => {
   return profile === "dev" ? "debug" : profile
 }
 
-type PypiFile = { upload_time_iso_8601: string; yanked: boolean }
+type IndexEntry = { vers: string; yanked: boolean; pubtime: string }
 
-// Final releases (post-releases too), newest first, whose files were all uploaded before `before`
-// and none is yanked: a wheel added later to an old release makes it new again.
-export const settledVersions = (releases: Record<string, PypiFile[]>, before: number): string[] => {
-  // "0.17.0.post1" -> [0, 17, 0] and 1; without a post-release -1, so it comes before ".post0"
-  const parts = (v: string) => {
-    const [base, post] = v.split(".post")
-    return { base: base.split(".").map(Number), post: post === undefined ? -1 : Number(post) }
-  }
+// The releases in a crate's crates.io index file, one JSON per line: final versions, not yanked and
+// published before `before`, newest first.
+export const settledVersions = (index: string, before: number): string[] => {
+  const parts = (v: string) => v.split(".").map(Number)
   const newer = (a: string, b: string) => {
     const [x, y] = [parts(a), parts(b)]
-    for (let i = 0; i < Math.max(x.base.length, y.base.length); i++) {
-      const d = (y.base[i] ?? 0) - (x.base[i] ?? 0)
-      if (d) return d
-    }
-    return y.post - x.post
+    return y[0] - x[0] || y[1] - x[1] || y[2] - x[2]
   }
-  return Object.entries(releases)
-    .filter(([v, files]) => /^\d+(\.\d+)*(\.post\d+)?$/.test(v) && files.length > 0)
-    .filter(([, files]) =>
-      files.every(f => !f.yanked && Date.parse(f.upload_time_iso_8601) < before),
-    )
-    .map(([v]) => v)
+  return index
+    .split("\n")
+    .filter(Boolean)
+    .map(line => JSON.parse(line) as IndexEntry)
+    .filter(x => /^\d+\.\d+\.\d+$/.test(x.vers) && !x.yanked && Date.parse(x.pubtime) < before)
+    .map(x => x.vers)
     .sort(newer)
 }

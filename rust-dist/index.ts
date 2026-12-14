@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync } from "node:fs"
-import { homedir, tmpdir } from "node:os"
+import { homedir } from "node:os"
 import { join } from "node:path"
 
 import { env, fail, input, main, required, run, setOutput } from "../lib/core.ts"
@@ -18,21 +18,13 @@ type Metadata = {
   packages: { name: string; manifest_path: string; targets: { name: string; kind: string[] }[] }[]
 }
 
-// The newest release of a PyPI package that is a week old and has no known vulnerability: nothing
-// to update by hand, and a broken or malicious release is usually pulled within days.
-const settled = async (name: string): Promise<string> => {
-  const get = async (path: string) => {
-    const res = await fetch(`https://pypi.org/pypi/${path}/json`)
-    if (!res.ok) fail(`PyPI ${path}: HTTP ${res.status}`)
-    return await res.json()
-  }
-
-  const { releases } = await get(name)
-  for (const version of settledVersions(releases, Date.now() - 7 * 86_400_000)) {
-    const { vulnerabilities } = await get(`${name}/${version}`)
-    if (!vulnerabilities.some((x: { withdrawn: string | null }) => !x.withdrawn)) return version
-  }
-  return fail(`PyPI ${name}: no release a week old without known vulnerabilities`)
+// The newest cargo-solo that is a week old and not yanked: nothing to update by hand, and a broken
+// release is usually yanked within days. From crates.io's sparse index, the file cargo reads.
+const settled = async (): Promise<string> => {
+  const res = await fetch("https://index.crates.io/ca/rg/cargo-solo")
+  if (!res.ok) fail(`crates.io index of cargo-solo: HTTP ${res.status}`)
+  const [version] = settledVersions(await res.text(), Date.now() - 7 * 86_400_000)
+  return version || fail("crates.io: no cargo-solo release a week old and not yanked")
 }
 
 await main(async () => {
@@ -70,36 +62,18 @@ await main(async () => {
     })
   }
 
-  // Linux and Windows from Linux or macOS, without Docker: zig is their C compiler and linker.
-  // Both from PyPI, each the newest release a week old.
+  // Linux and Windows from Linux or macOS, without Docker or Zig: cargo-solo runs the runner's clang
+  // and rustup's lld with Debian's glibc 2.28, musl and mingw-w64, and adds the targets itself.
   if (other.length) {
-    const venv = join(process.env.RUNNER_TEMP || tmpdir(), "rust-dist-zig")
-    const bin = join(venv, "bin")
-    run("python3", ["-m", "venv", venv])
-    run(join(bin, "pip"), [
-      "install",
-      "--quiet",
-      "--disable-pip-version-check",
-      "--only-binary",
-      ":all:",
-      `cargo-zigbuild==${await settled("cargo-zigbuild")}`,
-      `ziglang==${await settled("ziglang")}`,
-    ])
-    run("rustup", ["target", "add", ...other])
-
-    // `<target>.2.28` links against glibc 2.28; the build still goes to target/<target>.
-    const zigTargets = other.map(t => (t.includes("-linux-gnu") ? `${t}.2.28` : t))
-    // The venv's cargo-zigbuild and zig, not others in ~/.cargo/bin or PATH: `cargo zigbuild`
-    // would look there first.
+    // Into ~/.cargo/bin, which rust-build caches: when it holds this version, nothing is built.
+    run("cargo", ["install", "--locked", `cargo-solo@${await settled()}`], { stream: true })
     run(
-      join(bin, "cargo-zigbuild"),
-      ["zigbuild", "--profile", profile, "--locked", ...zigTargets.flatMap(t => ["--target", t])],
+      "cargo",
+      ["solo", "build", "--profile", profile, "--locked", ...other.flatMap(t => ["--target", t])],
       {
+        // rust-build caches it, the same path on Linux and macOS
         env: {
-          // Its zig is `python -m ziglang` with this python first, before any zig on PATH.
-          CARGO_ZIGBUILD_PYTHON_PATH: join(bin, "python3"),
-          // rust-build caches it
-          ZIG_GLOBAL_CACHE_DIR: process.env.ZIG_GLOBAL_CACHE_DIR || join(homedir(), ".cache/zig"),
+          CARGO_SOLO_CACHE: process.env.CARGO_SOLO_CACHE || join(homedir(), ".cache/cargo-solo"),
         },
         stream: true,
       },
