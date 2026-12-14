@@ -85,16 +85,16 @@ runs:
         echo "build=$build" >> "$GITHUB_OUTPUT"
         echo "files=$FILES" >> "$GITHUB_OUTPUT"
 
-    # With Linux or Windows targets it also keeps cargo-solo: its binary in ~/.cargo/bin, its sysroots
-    # in ~/.cache/cargo-solo. Under a key of their own: rust-cache saves only under a key it has no
-    # cache for yet, so a cache made before cargo-solo would never take them.
+    # With targets it also keeps cargo-solo: its binary in ~/.cargo/bin, its sysroots in
+    # ~/.cache/cargo-solo. A new key, as rust-cache doesn't save over an exact hit: a cache made
+    # before cargo-solo would never take them.
     - if: steps.plan.outputs.build == 'true' && inputs.cache == 'true'
       uses: Swatinem/rust-cache@v2
       with:
-        key: ${{ (contains(inputs.targets, '-linux-') || contains(inputs.targets, '-windows-')) && 'cargo-solo' || '' }}
+        key: cargo-solo
         cache-directories: |
           ${{ inputs.cache-directories }}
-          ${{ (contains(inputs.targets, '-linux-') || contains(inputs.targets, '-windows-')) && '~/.cache/cargo-solo' || '' }}
+          ${{ inputs.targets != '' && '~/.cache/cargo-solo' || '' }}
     # After the cache, whose key hashes Cargo.lock. A release keeps its plain version: its files
     # are published as they are. So does a release PR, which builds them the same way.
     - if: steps.plan.outputs.build == 'true' && inputs.dev-version == 'true' && steps.check.outcome == 'skipped' && steps.pr-check.outcome == 'skipped'
