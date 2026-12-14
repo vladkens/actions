@@ -7,7 +7,7 @@ build:
   runs-on: ubuntu-latest
   steps:
     - uses: actions/checkout@v7
-    - uses: vladkens/actions/py-build@v1
+    - uses: vladkens/actions/py-build@main
 ```
 
 It builds on every run, which also checks the packaging, so the job needs no `if:`, and no `permissions:` beyond the workflow's `contents: read`.

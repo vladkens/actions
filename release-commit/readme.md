@@ -6,8 +6,8 @@ Inputs and outputs: [action.yml](action.yml). Needs no checkout and no permissio
 
 ```yaml
 - id: commit
-  uses: vladkens/actions/release-commit@v1
+  uses: vladkens/actions/release-commit@main
 - id: check
   if: steps.commit.outputs.release == 'true'
-  uses: vladkens/actions/release-check@v1
+  uses: vladkens/actions/release-check@main
 ```

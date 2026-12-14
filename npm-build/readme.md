@@ -7,7 +7,7 @@ build:
   runs-on: ubuntu-latest
   steps:
     - uses: actions/checkout@v7
-    - uses: vladkens/actions/npm-build@v1
+    - uses: vladkens/actions/npm-build@main
 ```
 
 The lockfile picks the package manager: `pnpm-lock.yaml` installs with pnpm, whose version comes from `packageManager` in package.json, `package-lock.json` with `npm ci`. Packing runs the package's own `prepack` and `prepare` scripts too. It builds on every run, which also checks the packaging, so the job needs no `if:`, and no `permissions:` beyond the workflow's `contents: read`.

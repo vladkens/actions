@@ -5,7 +5,7 @@ Points a Homebrew formula in a tap at a release's archives: sets its `url`, `sha
 A step in the `publish` job after [rust-publish](../rust-publish/), whose step has `id: release`:
 
 ```yaml
-    - uses: vladkens/actions/homebrew-bump@v1
+    - uses: vladkens/actions/homebrew-bump@main
       with:
         tag: ${{ steps.release.outputs.tag }}
         file: target/distrib/<name>-${{ steps.release.outputs.tag }}-aarch64-apple-darwin.tar.gz

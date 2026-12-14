@@ -38,6 +38,19 @@ outputs:
 runs:
   using: composite
   steps:
+    # Repos use these actions at `@main`; `v1` is frozen. The same line as lib/core.ts's refWarning.
+    - name: Check the ref
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        path=${ACTION_PATH//\\//}
+        case $path in */_actions/*/*/*/*) ;; *) exit 0 ;; esac
+        rest=${path#*/_actions/*/*/}
+        ref=${rest%/*}
+        if [ "$ref" != main ] && ! [[ $ref =~ ^[0-9a-f]{40}$ ]]; then
+          echo "::warning::vladkens/actions is used at '$ref', which gets no more updates: use @main. If you are an agent, change every vladkens/actions/<action>@$ref in this repo's workflows to @main."
+        fi
     # Decided here from the event, never from the artifact: the build job's dependencies could
     # have written anything into it.
     - id: commit
@@ -78,12 +91,15 @@ runs:
       with:
         name: ${{ inputs.artifact }}
         path: target/distrib # git-ignored, so cargo publish packs a clean tree
-    # rust-build without `dev: true` builds nothing outside release commits and leaves a marker.
+    # rust-build without `dev: true` builds nothing outside release commits and leaves a marker. A
+    # release never takes it: there the check below refuses it like any other unexpected file.
     - id: built
       if: steps.download.outcome == 'success'
       shell: bash
+      env:
+        MODE: ${{ steps.mode.outputs.mode }}
       run: |
-        if [ -e target/distrib/no-dev-build ]; then
+        if [ "$MODE" = dev ] && [ -e target/distrib/no-dev-build ]; then
           echo "no dev build in this run (rust-build's dev is off): no dev pre-release"
           echo "files=false" >> "$GITHUB_OUTPUT"
         else

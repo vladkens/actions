@@ -29,7 +29,7 @@ dev-release:
         name: dist
         path: dist
     - id: dev
-      uses: vladkens/actions/dev-release@v1
+      uses: vladkens/actions/dev-release@main
       with:
         files: dist/*
     - if: steps.dev.outputs.skipped == 'false'

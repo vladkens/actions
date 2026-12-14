@@ -13,7 +13,7 @@ publish:
   steps:
     - uses: actions/checkout@v7
     - id: release
-      uses: vladkens/actions/py-publish@v1
+      uses: vladkens/actions/py-publish@main
     # Here, not inside py-publish: it can't run from a composite action.
     - if: steps.release.outputs.tag != ''
       uses: pypa/gh-action-pypi-publish@release/v1

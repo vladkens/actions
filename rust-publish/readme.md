@@ -14,7 +14,7 @@ publish:
   steps:
     - uses: actions/checkout@v7
     - id: release
-      uses: vladkens/actions/rust-publish@v1
+      uses: vladkens/actions/rust-publish@main
 ```
 
 What it publishes comes from the event and the commit, never from the artifact. On a release the files are renamed from `<name>-dev` to `<name>-vX.Y.Z`; crates.io uses Trusted Publishing, set up with the repo's workflow file. Attestations verify with `gh attestation verify FILE -R <owner>/<repo>`; a private repo gets none.
@@ -45,7 +45,7 @@ What it publishes comes from the event and the commit, never from the artifact. 
 `pack` runs in the checkout after the download, with `LABEL` (`dev` or the tag), `TAG` (empty for dev) and the step's `env`, its secrets included. It must not compile. Of the files it leaves at the top of `target/distrib`, only `<name>-dev*`, `update.txt` and, on a release, `<name>-<tag>*` are published (subfolders are skipped; any other file fails the step); the `<name>-dev*` ones are renamed on a release, the others published as they are.
 
 ```yaml
-    - uses: vladkens/actions/rust-publish@v1
+    - uses: vladkens/actions/rust-publish@main
       with:
         pack: make pack
       env:

@@ -30,7 +30,7 @@ release:
         name: dist
         path: dist
     - id: release
-      uses: vladkens/actions/github-release@v1
+      uses: vladkens/actions/github-release@main
       with:
         tag: ${{ needs.release-check.outputs.tag }}
         notes: ${{ needs.release-check.outputs.notes }}

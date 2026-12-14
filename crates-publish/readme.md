@@ -28,7 +28,7 @@ release:
     - uses: actions/checkout@v7
     - id: auth
       uses: rust-lang/crates-io-auth-action@v1
-    - uses: vladkens/actions/crates-publish@v1
+    - uses: vladkens/actions/crates-publish@main
       with:
         token: ${{ steps.auth.outputs.token }}
         no-verify: true # release-check already ran the dry run

@@ -31,10 +31,10 @@ release-check:
   steps:
     - uses: actions/checkout@v7
     - id: commit
-      uses: vladkens/actions/release-commit@v1
+      uses: vladkens/actions/release-commit@main
     - id: check
       if: steps.commit.outputs.release == 'true'
-      uses: vladkens/actions/release-check@v1
+      uses: vladkens/actions/release-check@main
 ```
 
 The commit message comes from the push event (`github.event.head_commit.message`), or the PR's title on a `pull_request` event only; pass `message` to check another one. `notes-file` exists only in this job: pass `notes` to other jobs.

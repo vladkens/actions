@@ -1,6 +1,6 @@
 # actions
 
-Shared release steps for vladkens' repos, as GitHub Actions used like `vladkens/actions/rust-build@v1` (`v1` is a branch that moves to each compatible release). A repo's `build` job builds and uploads the release files with no secrets and no write token; its `publish` job gets those and never compiles. A release is a squash-merged release PR: CI on that commit tags it and publishes. Test jobs and repo specifics (Docker, store uploads) stay in each repo.
+Shared release steps for vladkens' repos, as GitHub Actions used like `vladkens/actions/rust-build@main` (a merge to `main` reaches every repo at once; the old `v1` tag is frozen, and its actions warn to move to `@main`). A repo's `build` job builds and uploads the release files with no secrets and no write token; its `publish` job gets those and never compiles. A release is a squash-merged release PR: CI on that commit tags it and publishes. Test jobs and repo specifics (Docker, store uploads) stay in each repo.
 
 ## Actions
 
@@ -57,7 +57,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: vladkens/actions/rust-build@v1
+      - uses: vladkens/actions/rust-build@main
         with:
           targets: aarch64-apple-darwin x86_64-unknown-linux-gnu x86_64-pc-windows-gnu
 
@@ -72,7 +72,7 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v7
-      - uses: vladkens/actions/rust-publish@v1
+      - uses: vladkens/actions/rust-publish@main
 ```
 
 - A release publishes the crate and the files renamed from `<name>-dev` to `<name>-vX.Y.Z`; the targets, the dev pre-release, crates.io and `pack` (the final release files, made in `publish`) are inputs of [rust-build](rust-build/) and [rust-publish](rust-publish/).
@@ -94,7 +94,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: vladkens/actions/py-build@v1
+      - uses: vladkens/actions/py-build@main
 
   # Writes, never builds.
   publish:
@@ -107,7 +107,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: release
-        uses: vladkens/actions/py-publish@v1
+        uses: vladkens/actions/py-publish@main
       # Here, not inside py-publish: it can't run from a composite action.
       - if: steps.release.outputs.tag != ''
         uses: pypa/gh-action-pypi-publish@release/v1
@@ -130,7 +130,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: vladkens/actions/npm-build@v1
+      - uses: vladkens/actions/npm-build@main
 
   # Writes, never builds.
   publish:
@@ -142,7 +142,7 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v7
-      - uses: vladkens/actions/npm-publish@v1
+      - uses: vladkens/actions/npm-publish@main
 ```
 
 npm or pnpm is picked by the lockfile. There is no dev pre-release for npm; a failed npm upload is fixed by re-running the job.

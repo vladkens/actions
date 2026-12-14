@@ -8,7 +8,7 @@ build:
   runs-on: macos-latest
   steps:
     - uses: actions/checkout@v7
-    - uses: vladkens/actions/rust-build@v1
+    - uses: vladkens/actions/rust-build@main
       with:
         targets: aarch64-apple-darwin x86_64-unknown-linux-gnu x86_64-pc-windows-gnu
 ```

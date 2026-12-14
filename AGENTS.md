@@ -1,6 +1,6 @@
 # actions
 
-Shared release steps for vladkens' repos, as GitHub Actions used like `vladkens/actions/rust-build@v1`: a Rust repo releases with rust-build and rust-publish, a Python repo with py-build and py-publish, an npm repo with npm-build and npm-publish. These are composite actions; rust-build, rust-publish, py-publish and npm-publish chain the smaller JavaScript actions here, which also work on their own.
+Shared release steps for vladkens' repos, as GitHub Actions used like `vladkens/actions/rust-build@main`: a Rust repo releases with rust-build and rust-publish, a Python repo with py-build and py-publish, an npm repo with npm-build and npm-publish. These are composite actions; rust-build, rust-publish, py-publish and npm-publish chain the smaller JavaScript actions here, which also work on their own.
 
 An action's inputs and outputs are in its `action.yml`, its usage in the top `readme.md` or the action's own `readme.md`, the checks in the `Makefile` and `.github/workflows/test.yml`, plans in `docs/plans/`. Docs stay in these places: no progress journals or run logs.
 
@@ -8,7 +8,7 @@ An action's inputs and outputs are in its `action.yml`, its usage in the top `re
 
 - Generalize only what the repos share: test jobs, build commands, asset sets, Docker, Homebrew and store uploads stay in each repo.
 - Releases start from a squash-merged `release: vX.Y.Z (#N)` commit on `main`, and its tag is always created by these actions in CI; no tag-push trigger.
-- Move the `v1` branch (a fast-forward to `main`) only with the person's approval: every repo using `@v1` picks it up at once.
+- Repos use the actions at `@main`, so a merge reaches every one of them at once: try a risky change from a branch in a real repo before the merge. The `v1` tag is frozen; actions run from any ref but `main` (or a commit SHA) print a warning to move to `@main`.
 - Changes land on `main` through a PR; never push to `main` directly.
 - No runtime dependencies and no build step: each JavaScript action is `runs.using: node24` with `main: index.ts`, run by the runner's Node through type stripping, and talks to GitHub only through `gh` and `git`, preinstalled on the hosted runners.
 - A JavaScript action can't call another action: an official one (`actions/attest`, `rust-lang/crates-io-auth-action`) runs as a step of a composite action, or of the calling workflow when it can't run in a composite (`pypa/gh-action-pypi-publish`); never reimplement it.
