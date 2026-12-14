@@ -8,8 +8,8 @@ An action's inputs and outputs are in its `action.yml`, its usage in the top `re
 
 - Generalize only what the repos share: test jobs, build commands, asset sets, Docker, Homebrew and store uploads stay in each repo.
 - Releases start from a squash-merged `release: vX.Y.Z (#N)` commit on `main`, and its tag is always created by these actions in CI; no tag-push trigger.
-- Move the `v1` branch (a fast-forward to `main`) only with the person's approval: every repo using `@v1` picks it up at once.
-- Changes land on `main` through a PR; never push to `main` directly.
+- `v1` is this repo's default branch, and repos use the actions as `@v1`: every merge reaches all of them at once, so try a risky change from a branch in a real repo first.
+- Changes land on `v1` through a PR; never push to it directly.
 - No runtime dependencies and no build step: each JavaScript action is `runs.using: node24` with `main: index.ts`, run by the runner's Node through type stripping, and talks to GitHub only through `gh` and `git`, preinstalled on the hosted runners.
 - A JavaScript action can't call another action: an official one (`actions/attest`, `rust-lang/crates-io-auth-action`) runs as a step of a composite action, or of the calling workflow when it can't run in a composite (`pypa/gh-action-pypi-publish`); never reimplement it.
 - Composite actions call this repo's actions as `$/<action>`, so all run at one commit.

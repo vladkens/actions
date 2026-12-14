@@ -78,12 +78,15 @@ runs:
       with:
         name: ${{ inputs.artifact }}
         path: target/distrib # git-ignored, so cargo publish packs a clean tree
-    # rust-build without `dev: true` builds nothing outside release commits and leaves a marker.
+    # rust-build without `dev: true` builds nothing outside release commits and leaves a marker. A
+    # release never takes it: there the check below refuses it like any other unexpected file.
     - id: built
       if: steps.download.outcome == 'success'
       shell: bash
+      env:
+        MODE: ${{ steps.mode.outputs.mode }}
       run: |
-        if [ -e target/distrib/no-dev-build ]; then
+        if [ "$MODE" = dev ] && [ -e target/distrib/no-dev-build ]; then
           echo "no dev build in this run (rust-build's dev is off): no dev pre-release"
           echo "files=false" >> "$GITHUB_OUTPUT"
         else
